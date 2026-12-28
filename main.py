@@ -1,12 +1,12 @@
 
 
 # ==================================================================================================
-# NIFTY MIDCAP 150 - DAILY MOMENTUM REPORT
+# NIFTY 500 - DAILY MOMENTUM REPORT
 #
 # STRATEGY:
-#   Universe       : Current NIFTY Midcap 150 constituents
-#   Momentum       : 3M, 6M, 12M
-#   Weighting      : 50% 3M + 30% 6M + 20% 12M
+#   Universe       : Current NIFTY 500 constituents
+#   Momentum       : 6M, 12M (3M shown only)
+#   Weighting      : 50% 6M + 50% 12M
 #   Ranking        : Top 10 stocks
 #   Strategy label : Top 2 Entry | Top 5 Exit
 #
@@ -139,7 +139,7 @@ def get_completed_market_cutoff():
 
 
 # ==================================================================================================
-# 4. GET CURRENT NIFTY MIDCAP 150 CONSTITUENTS
+# 4. GET CURRENT NIFTY 500 CONSTITUENTS
 # ==================================================================================================
 
 def get_midcap150_constituents():
@@ -218,7 +218,7 @@ def get_midcap150_constituents():
             )
 
     raise RuntimeError(
-        "Unable to retrieve a valid NIFTY Midcap 150 constituent list."
+        "Unable to retrieve a valid NIFTY 500 constituent list."
     )
 
 
@@ -1073,7 +1073,7 @@ def build_plain_text_report(
     lines = []
 
     lines.append("=" * 65)
-    lines.append("NIFTY MIDCAP 150")
+    lines.append("NIFTY 500")
     lines.append("DAILY MOMENTUM REPORT")
     lines.append("=" * 65)
 
@@ -1139,8 +1139,8 @@ def build_plain_text_report(
     lines.append("-" * 65)
 
     lines.append(
-        "Momentum Score = (50% x 3M Return) + "
-        "(30% x 6M Return) + (20% x 12M Return)"
+        "Momentum Score = (50% x 6M Return) + "
+        "(50% x 12M Return)"
     )
 
     lines.append("")
@@ -1155,7 +1155,7 @@ def build_plain_text_report(
     lines.append("-" * 65)
 
     lines.append(
-        "Constituent universe: NSE Indices current NIFTY Midcap 150 list."
+        "Constituent universe: NSE Indices current NIFTY 500 list."
     )
 
     lines.append(
@@ -1297,7 +1297,7 @@ def build_html_report(
                                            font-size:22px;
                                            letter-spacing:0.5px;">
 
-                                    NIFTY MIDCAP 150
+                                    NIFTY 500
 
                                 </h1>
 
@@ -1364,7 +1364,7 @@ def build_html_report(
                                           margin:0 0 12px 0;
                                           line-height:1.5;">
 
-                                    Ranked by weighted 3M, 6M and 12M momentum.
+                                    Ranked by weighted 6M and 12M momentum.
 
                                 </p>
 
@@ -1390,9 +1390,8 @@ def build_html_report(
                                               line-height:1.8;">
 
                                         <strong>Momentum Score</strong> =
-                                        (50% × 3M Return) +
-                                        (30% × 6M Return) +
-                                        (20% × 12M Return)
+                                        (50% × 6M Return) +
+                                        (50% × 12M Return)
 
                                     </p>
 
@@ -1429,7 +1428,7 @@ def build_html_report(
                                               margin:0;">
 
                                         Constituent universe: NSE Indices
-                                        current NIFTY Midcap 150 constituent list.
+                                        current NIFTY 500 constituent list.
 
                                         <br>
 
@@ -1460,7 +1459,7 @@ def build_html_report(
                                           text-align:center;
                                           margin-top:25px;">
 
-                                    Automated NIFTY Midcap 150 Daily Momentum Report
+                                    Automated NIFTY 500 Daily Momentum Report
 
                                 </p>
 
@@ -1604,7 +1603,7 @@ def main():
     start_time = time.time()
 
     logger.info("=" * 75)
-    logger.info("NIFTY MIDCAP 150 DAILY MOMENTUM REPORT")
+    logger.info("NIFTY 500 DAILY MOMENTUM REPORT")
     logger.info("=" * 75)
 
     cutoff = get_completed_market_cutoff()
@@ -1625,7 +1624,7 @@ def main():
         
     # STEP 1: GET CURRENT CONSTITUENTS
 
-    logger.info("Fetching current NIFTY Midcap 150 constituents...")
+    logger.info("Fetching current NIFTY 500 constituents...")
 
     tickers = get_midcap150_constituents()
 
@@ -1648,7 +1647,7 @@ def main():
         NIFTY_50_TICKER
     )
 
-    logger.info("Downloading NIFTY Midcap 150 data...")
+    logger.info("Downloading NIFTY 500 data...")
 
     midcap_close = download_index_data(
         NIFTY_MIDCAP_TICKER
@@ -1695,7 +1694,7 @@ def main():
         ),
 
         calculate_market_overview(
-            "NIFTY Midcap 150",
+            "NIFTY 500",
             midcap_close,
             signal_date
         )
@@ -1718,7 +1717,7 @@ def main():
     date_text = signal_date.strftime("%d-%b-%Y")
 
     subject = (
-        f"NIFTY Midcap 150 Daily Momentum Report | {date_text}"
+        f"NIFTY 500 Daily Momentum Report | {date_text}"
     )
 
     plain_text = build_plain_text_report(

@@ -1,0 +1,45 @@
+name: NIFTY 500 Daily Momentum Report
+
+on:
+  workflow_dispatch:
+    inputs:
+      slot:
+        type: choice
+        options: [main, alert]
+        default: main
+
+permissions:
+  contents: read
+
+concurrency:
+  group: midcap-momentum-report
+  cancel-in-progress: false
+
+jobs:
+  generate-and-email-report:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: "pip"
+
+      - name: Install Python dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Run momentum strategy and send email
+        env:
+          GMAIL_ADDRESS: ${{ secrets.GMAIL_ADDRESS }}
+          GMAIL_APP_PASSWORD: ${{ secrets.GMAIL_APP_PASSWORD }}
+          EMAIL_TO: ${{ secrets.EMAIL_TO }}
+          REPORT_SLOT: ${{ inputs.slot }}
+          PYTHONUNBUFFERED: "1"
+        run: python -u main.py
