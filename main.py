@@ -65,14 +65,18 @@ INDEX_DOWNLOAD_PERIOD = "2y"
 BATCH_SIZE = 40
 MAX_RETRIES = 3
 
-MINIMUM_RANKED_STOCKS = 100
+MINIMUM_RANKED_STOCKS = 350
 
 NIFTY_50_TICKER = "^NSEI"
-NIFTY_MIDCAP_TICKER = "NIFTYMIDCAP150.NS"
-
+#NIFTY_MIDCAP_TICKER = "NIFTYMIDCAP150.NS"
+NIFTY_MIDCAP_TICKER = "^CRSLDX" 
+#CONSTITUENT_URLS = [
+#    "https://www.niftyindices.com/IndexConstituent/ind_niftymidcap150list.csv",
+#    "https://nsearchives.nseindia.com/content/indices/ind_niftymidcap150list.csv"
+#]
 CONSTITUENT_URLS = [
-    "https://www.niftyindices.com/IndexConstituent/ind_niftymidcap150list.csv",
-    "https://nsearchives.nseindia.com/content/indices/ind_niftymidcap150list.csv"
+    "https://www.niftyindices.com/IndexConstituent/ind_nifty500list.csv",
+    "https://nsearchives.nseindia.com/content/indices/ind_nifty500list.csv"
 ]
 
 EMAIL_FROM = os.environ.get("GMAIL_ADDRESS", "")
@@ -1548,8 +1552,48 @@ def send_email(subject, plain_text, html_content):
         len(recipients),
         ", ".join(recipients)
     )
+# ==================================================================================================
+# SUPERTREND INDICATOR
+# ====================================================================================
+def is_supertrend_bearish(period=1, multiplier=1.25):
+    data = yf.download(NIFTY_50_TICKER, period="5y", interval="1d",
+                       auto_adjust=False, progress=False, timeout=30)
+    if data is None or data.empty:
+        raise RuntimeError("No NIFTY 50 data for Supertrend.")
+    if isinstance(data.columns, pd.MultiIndex):
+        data.columns = data.columns.get_level_values(0)
+
+    w = data.resample("W-SUN").agg(
+        {"High": "max", "Low": "min", "Close": "last"}).dropna()
+
+    prev = w["Close"].shift()
+    tr = pd.concat([w["High"] - w["Low"],
+                    (w["High"] - prev).abs(),
+                    (w["Low"] - prev).abs()], axis=1).max(axis=1)
+    atr = tr.ewm(alpha=1 / period, adjust=False).mean()
+    mid = (w["High"] + w["Low"]) / 2
+    upper = mid + multiplier * atr
+    lower = mid - multiplier * atr
+
+    up, low, bearish = upper.iloc[0], lower.iloc[0], False
+    for i in range(1, len(w)):
+        close, last = w["Close"].iloc[i], w["Close"].iloc[i - 1]
+        new_up = min(upper.iloc[i], up) if last <= up else upper.iloc[i]
+        new_low = max(lower.iloc[i], low) if last >= low else lower.iloc[i]
+        if close > up:
+            bearish = False
+        elif close < low:
+            bearish = True
+        up, low = new_up, new_low
+    return bearish
 
 
+def signal_banner(bearish):
+    text = "GO TO CASH" if bearish else "STAY IN MARKET"
+    colour = "#C00000" if bearish else "#216B36"
+    html = (f'<div style="background:{colour};color:#FFFFFF;padding:16px;'
+            f'text-align:center;font-size:22px;font-weight:bold;">{text}</div>')
+    return text, html
 
 # ==================================================================================================
 # 18. MAIN EXECUTION
@@ -1570,7 +1614,15 @@ def main():
         cutoff.strftime("%d-%b-%Y")
     )
 
+    bearish = is_supertrend_bearish()
+    signal, banner = signal_banner(bearish)
 
+    if os.environ.get("REPORT_SLOT") == "alert":
+        if bearish:
+            send_email(f"🔴 {signal} | NIFTY 50 Weekly Supertrend",
+                       signal, banner)
+        return
+        
     # STEP 1: GET CURRENT CONSTITUENTS
 
     logger.info("Fetching current NIFTY Midcap 150 constituents...")
@@ -1683,6 +1735,11 @@ def main():
         total_ranked
     )
 
+    subject = f"{signal} | {subject}"
+    plain_text = f"*** {signal} ***\n\n{plain_text}"
+    html_content = html_content.replace(
+        "<!-- MAIN CONTENT -->",
+        f"<tr><td>{banner}</td></tr>")
 
     # STEP 8: PRINT REPORT TO ACTIONS LOG
 
