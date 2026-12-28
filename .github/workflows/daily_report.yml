@@ -2,6 +2,11 @@ name: NIFTY Midcap 150 Daily Momentum Report
 
 on:
   workflow_dispatch:
+    inputs:
+      slot:
+        type: choice
+        options: [main, alert]
+        default: main
 
 permissions:
   contents: read
@@ -35,5 +40,6 @@ jobs:
           GMAIL_ADDRESS: ${{ secrets.GMAIL_ADDRESS }}
           GMAIL_APP_PASSWORD: ${{ secrets.GMAIL_APP_PASSWORD }}
           EMAIL_TO: ${{ secrets.EMAIL_TO }}
+          REPORT_SLOT: ${{ inputs.slot }}
           PYTHONUNBUFFERED: "1"
         run: python -u main.py
