@@ -1,4 +1,4 @@
-name: NIFTY Midcap 150 Daily Momentum Report
+name: NIFTY 500 Daily Momentum Report
 
 on:
   workflow_dispatch:
